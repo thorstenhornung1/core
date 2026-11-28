@@ -26,6 +26,7 @@ from homeassistant.components.daikin.const import DOMAIN, KEY_MAC, TIMEOUT_SEC
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE, CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util.file import WriteError
 
@@ -206,9 +207,11 @@ async def test_rejection_without_fallback_learns_nothing(
     _register(aioclient_mock, fake)
     entry = await _setup(hass)
 
-    # The integration does not translate pydaikin command errors yet
-    with pytest.raises(DaikinCommandRejected):
+    with pytest.raises(HomeAssistantError) as exc_info:
         await _set_temperature(hass, 17.5)
+
+    assert exc_info.value.translation_key == "error_communicating"
+    assert isinstance(exc_info.value.__cause__, DaikinCommandRejected)
 
     assert fake.writes == ["17.5"]
     assert entry.runtime_data.device.target_temperature_step_status == "unknown"
@@ -427,9 +430,11 @@ async def test_clamped_half_degree_fails_and_learns_nothing(
     _register(aioclient_mock, fake)
     entry = await _setup(hass)
 
-    # The integration does not translate pydaikin command errors yet
-    with pytest.raises(DaikinVerificationError):
+    with pytest.raises(HomeAssistantError) as exc_info:
         await _set_temperature(hass, temperature)
+
+    assert exc_info.value.translation_key == "error_communicating"
+    assert isinstance(exc_info.value.__cause__, DaikinVerificationError)
 
     assert fake.writes == [str(temperature)]
     assert fake.stemp == clamped
