@@ -226,6 +226,7 @@ async def test_client_connection_error(hass: HomeAssistant, mock_daikin) -> None
     await hass.async_block_till_done()
 
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert config_entry.error_reason_translation_domain == DOMAIN
     assert config_entry.error_reason_translation_key == "cannot_connect"
     assert config_entry.error_reason_translation_placeholders == {"host": HOST}
 
@@ -244,6 +245,7 @@ async def test_timeout_error(hass: HomeAssistant, mock_daikin) -> None:
     await hass.async_block_till_done()
 
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert config_entry.error_reason_translation_domain == DOMAIN
     assert config_entry.error_reason_translation_key == "cannot_connect"
     assert config_entry.error_reason_translation_placeholders == {"host": HOST}
 
@@ -268,6 +270,7 @@ async def test_daikin_exception_retries(hass: HomeAssistant, mock_daikin) -> Non
     await hass.async_block_till_done()
 
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert config_entry.error_reason_translation_domain == DOMAIN
     assert config_entry.error_reason_translation_key == "not_ready"
     assert config_entry.error_reason_translation_placeholders == {"host": HOST}
 
